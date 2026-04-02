@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIKTOR-O // MODERN ARCHITECT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;700&family=Space+Mono&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-color: #050505;
+            --text-primary: #ffffff;
+            --text-secondary: #a1a1aa;
+            --accent-orange: #ff6b00;
+            --accent-white: #ffffff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Space Grotesk', sans-serif;
+            overflow-x: hidden;
+            letter-spacing: -0.01em;
+        }
+
+        .mono {
+            font-family: 'Space Mono', monospace;
+        }
+
+        .heading-xl {
+            font-size: clamp(2rem, 6vw, 4.5rem);
+            line-height: 0.85;
+            letter-spacing: -0.04em;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .tech-row {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+        }
+
+        .nav-line {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.3);
+            flex-grow: 1;
+            min-width: 60px;
+        }
+
+        /* Background Video and "Illusion Loop" Overlays */
+        .video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: saturate(1.2) brightness(0.5) contrast(1.1);
+        }
+
+        .overlay-orange {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 80%, rgba(255, 107, 0, 0.15) 0%, transparent 60%);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .overlay-white {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .overlay-vignette {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, transparent 20%, rgba(0,0,0,0.6) 100%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .pill-active {
+            background: white;
+            color: black;
+        }
+
+        .orange-glow {
+            color: var(--accent-orange);
+            filter: drop-shadow(0 0 8px rgba(255, 107, 0, 0.4));
+        }
+
+        /* View Transition Styles */
+        .view-section {
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .view-hidden {
+            opacity: 0;
+            transform: translateY(20px);
+            pointer-events: none;
+            position: absolute;
+            width: 100%;
+        }
+
+        .project-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.4s ease;
+        }
+
+        .project-card:hover {
+            border-color: var(--accent-orange);
+            background: rgba(255, 107, 0, 0.05);
+            transform: translateY(-5px);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 3px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-orange-500 selection:text-white">
+
+    <!-- Background Layers -->
+    <div class="video-container">
+        <video autoplay loop muted playsinline>
+            <source src="https://res.cloudinary.com/dlxrxfs57/video/upload/v1775062656/Looping_Globe_Lighting_Video_isheer.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="overlay-orange"></div>
+    <div class="overlay-white"></div>
+    <div class="overlay-vignette"></div>
+
+    <!-- Header & Navigation -->
+    <header class="fixed top-0 left-0 w-full z-50 p-6 md:p-10 flex justify-between items-start pointer-events-none">
+        <div class="pointer-events-auto">
+            <h1 class="heading-xl cursor-pointer" onclick="showView('home')">
+                VIKTOR-O // <br>
+                MODERN <br>
+                ARCHITECT
+            </h1>
+        </div>
+        
+        <div class="flex items-center gap-4 mt-2 pointer-events-auto mono text-[9px] uppercase tracking-widest text-zinc-400">
+            <span id="page-counter" class="text-white/80">1 / $1</span>
+            <div class="nav-line"></div>
+            <button id="nav-action" onclick="toggleView()" class="text-white hover:text-orange-400 transition-colors flex items-center gap-2 group whitespace-nowrap">
+                <span id="nav-text">NEXT PAGE</span> 
+                <i id="nav-icon" data-lucide="mouse-pointer-2" class="w-3.5 h-3.5 fill-current"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="relative px-6 pt-[18rem] md:pt-[20rem] pb-20 md:px-16">
+        <div class="max-w-7xl mx-auto">
+            
+            <!-- HOME VIEW -->
+            <section id="home-view" class="view-section grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
+                <div class="lg:col-span-7">
+                    <p class="text-zinc-300 max-w-sm text-sm leading-relaxed mb-10 opacity-80">
+                        Developed with high-end skills and a pixel-perfect frame, for those who don't just browse the web — they build it. Code your dreams...
+                    </p>
+
+                    <div class="flex gap-3 mb-20">
+                        <button class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-orange-500/50 hover:text-orange-400 transition-all">
+                            <i data-lucide="instagram" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-orange-500/50 hover:text-orange-400 transition-all">
+                            <i data-lucide="maximize" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button class="w-8 h-8 rounded-full border border-white/10 flex items-center justify-center hover:border-orange-500/50 hover:text-orange-400 transition-all">
+                            <i data-lucide="box" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5">
+                    <div class="max-w-xs ml-auto">
+                        <h3 class="mono text-[9px] text-zinc-500 uppercase tracking-[0.4em] mb-6">Technical Specs</h3>
+                        <div class="flex justify-between items-baseline tech-row">
+                            <span class="mono text-[10px] text-zinc-500 uppercase">Stack</span>
+                            <span class="text-[11px] font-medium tracking-wide">React + Node + SQL</span>
+                        </div>
+                        <div class="flex justify-between items-baseline tech-row">
+                            <span class="mono text-[10px] text-zinc-500 uppercase">Logic</span>
+                            <span class="text-[11px] font-medium tracking-wide">VR - Runtime Logic</span>
+                        </div>
+                        <div class="flex justify-between items-baseline tech-row">
+                            <span class="mono text-[10px] text-zinc-500 uppercase">Uptime</span>
+                            <span class="text-[11px] font-medium tracking-wide">99.9% High-Avail</span>
+                        </div>
+                        <div class="flex justify-between items-baseline tech-row">
+                            <span class="mono text-[10px] text-zinc-500 uppercase">Style</span>
+                            <span class="text-[11px] font-medium tracking-wide">Responsive Modern</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PROJECTS VIEW -->
+            <section id="projects-view" class="view-section view-hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Project 1 -->
+                    <div class="project-card p-6 rounded-2xl group cursor-pointer">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="mono text-[9px] text-orange-500 uppercase tracking-widest">Build 01</div>
+                            <i data-lucide="external-link" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2 uppercase">React Engine</h4>
+                        <p class="text-xs text-zinc-400 leading-relaxed mb-6">High-performance architecture built for speed and cinematic web experiences.</p>
+                        <div class="flex gap-2">
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">Three.js</span>
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">GSAP</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 2 -->
+                    <div class="project-card p-6 rounded-2xl group cursor-pointer">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="mono text-[9px] text-orange-500 uppercase tracking-widest">Build 02</div>
+                            <i data-lucide="external-link" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2 uppercase">Neural Grid</h4>
+                        <p class="text-xs text-zinc-400 leading-relaxed mb-6">AI-driven layout system that adapts to user behavior in real-time.</p>
+                        <div class="flex gap-2">
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">TensorFlow</span>
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">Next.js</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 3 -->
+                    <div class="project-card p-6 rounded-2xl group cursor-pointer">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="mono text-[9px] text-orange-500 uppercase tracking-widest">Build 03</div>
+                            <i data-lucide="external-link" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2 uppercase">Carbon Shell</h4>
+                        <p class="text-xs text-zinc-400 leading-relaxed mb-6">Eco-conscious data visualization for sustainable architectural projects.</p>
+                        <div class="flex gap-2">
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">D3.js</span>
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">Tailwind</span>
+                        </div>
+                    </div>
+
+                    <!-- Project 4 -->
+                    <div class="project-card p-6 rounded-2xl group cursor-pointer">
+                        <div class="flex justify-between items-start mb-6">
+                            <div class="mono text-[9px] text-orange-500 uppercase tracking-widest">Build 04</div>
+                            <i data-lucide="external-link" class="w-4 h-4 text-zinc-500 group-hover:text-white transition-colors"></i>
+                        </div>
+                        <h4 class="text-xl font-bold mb-2 uppercase">VR Logic</h4>
+                        <p class="text-xs text-zinc-400 leading-relaxed mb-6">Immersive 3D environments with complex runtime physics and lighting.</p>
+                        <div class="flex gap-2">
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">WebXR</span>
+                            <span class="mono text-[8px] px-2 py-1 bg-white/5 rounded border border-white/10 uppercase">Node</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Bottom Tabs -->
+        <div class="fixed bottom-8 right-8 flex items-center gap-1 bg-black/40 backdrop-blur-2xl p-1 rounded-full border border-white/10">
+            <button class="px-4 py-1.5 rounded-full pill-active text-[9px] font-bold mono">PA/19</button>
+            <button class="px-4 py-1.5 rounded-full hover:bg-white/5 text-zinc-400 text-[9px] mono transition-all">VI</button>
+            <button class="px-4 py-1.5 rounded-full hover:bg-white/5 text-zinc-400 text-[9px] mono transition-all">Full-Stack</button>
+            <button class="px-4 py-1.5 rounded-full hover:bg-white/5 text-zinc-400 text-[9px] mono transition-all">Cloud-Ready</button>
+        </div>
+
+        <!-- Decorative Sparkle -->
+        <div class="fixed bottom-20 right-10 pointer-events-none">
+            <i data-lucide="sparkle" class="w-8 h-8 orange-glow"></i>
+        </div>
+
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        let currentView = 'home';
+
+        function toggleView() {
+            if (currentView === 'home') {
+                showView('projects');
+            } else {
+                showView('home');
+            }
+        }
+
+        function showView(view) {
+            const home = document.getElementById('home-view');
+            const projects = document.getElementById('projects-view');
+            const navText = document.getElementById('nav-text');
+            const navCounter = document.getElementById('page-counter');
+            const navIcon = document.getElementById('nav-icon');
+
+            if (view === 'projects') {
+                home.classList.add('view-hidden');
+                projects.classList.remove('view-hidden');
+                navText.innerText = 'BACK HOME';
+                navCounter.innerText = '2 / $1';
+                currentView = 'projects';
+                // Update icon to an arrow or back symbol
+                navIcon.setAttribute('data-lucide', 'arrow-left');
+            } else {
+                home.classList.remove('view-hidden');
+                projects.classList.add('view-hidden');
+                navText.innerText = 'NEXT PAGE';
+                navCounter.innerText = '1 / $1';
+                currentView = 'home';
+                navIcon.setAttribute('data-lucide', 'mouse-pointer-2');
+            }
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
